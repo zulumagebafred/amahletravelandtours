@@ -1,0 +1,6 @@
+{
+  "name": "Amahle Travel & Tours",
+  "description": "Curated day tours, cross-border safaris, and seamless transfers departing from Mbabane, Eswatini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
