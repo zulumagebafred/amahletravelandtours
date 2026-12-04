@@ -50,12 +50,6 @@ export interface CoreService {
 
 export type DepositStatus = 'Paid' | 'Awaiting POP';
 
-export type PaymentMethodType =
-  | 'Manual MoMo / EFT'
-  | 'ePayNet Card'
-  | 'ePayNet MoMo'
-  | 'ePayNet Wallet';
-
 export interface Reservation {
   id: string;
   tourId: string;
@@ -70,8 +64,6 @@ export interface Reservation {
   depositDue: number;
   balanceDue: number;
   depositStatus: DepositStatus;
-  paymentMethod?: PaymentMethodType;
-  paymentReference?: string;
   createdAt: string;
 }
 

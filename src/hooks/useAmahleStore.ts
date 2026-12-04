@@ -97,12 +97,6 @@ export function useAmahleStore() {
     payload: Omit<Reservation, 'id' | 'createdAt' | 'depositStatus'>,
     initialStatus: DepositStatus = 'Awaiting POP',
   ): Reservation => {
-    const existing = payload.paymentReference
-      ? reservations.find((r) => r.paymentReference === payload.paymentReference)
-      : undefined;
-    if (existing) {
-      return existing;
-    }
     const record: Reservation = {
       ...payload,
       id: `RES-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
@@ -111,16 +105,6 @@ export function useAmahleStore() {
     };
     setReservations((prev) => [record, ...prev]);
     return record;
-  };
-
-  const markReservationPaidByReference = (paymentReference: string) => {
-    setReservations((prev) =>
-      prev.map((r) =>
-        r.paymentReference === paymentReference
-          ? {...r, depositStatus: 'Paid'}
-          : r,
-      ),
-    );
   };
 
   const verifyReservationPop = (reservationId: string) => {
@@ -155,7 +139,6 @@ export function useAmahleStore() {
     toggleSpecialEvent,
     deleteTour,
     addReservation,
-    markReservationPaidByReference,
     verifyReservationPop,
     deleteReservation,
     resetDemoData,

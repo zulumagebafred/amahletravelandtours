@@ -1612,12 +1612,6 @@ export function AdminDashboard({
                                 <p className="mt-1 text-xs font-semibold text-[#C86D3B]">
                                   {res.tourTitle}
                                 </p>
-                                {(res.paymentMethod || res.paymentReference) && (
-                                  <p className="mt-0.5 text-[11px] font-medium text-[#1B3B2B]/65 tabular-nums">
-                                    {res.paymentMethod || 'Manual MoMo / EFT'}
-                                    {res.paymentReference ? ` · ${res.paymentReference}` : ''}
-                                  </p>
-                                )}
                               </div>
 
                               <span className="shrink-0 rounded-lg bg-[#F8F5F0] px-2.5 py-1 text-xs font-semibold text-[#1B3B2B] tabular-nums">
@@ -1747,12 +1741,6 @@ export function AdminDashboard({
                                   <p className="mt-0.5 text-xs font-medium text-[#C86D3B]">
                                     {res.tourTitle}
                                   </p>
-                                  {(res.paymentMethod || res.paymentReference) && (
-                                    <p className="mt-0.5 text-[11px] font-medium text-[#1B3B2B]/60 tabular-nums">
-                                      {res.paymentMethod || 'Manual MoMo / EFT'}
-                                      {res.paymentReference ? ` · ${res.paymentReference}` : ''}
-                                    </p>
-                                  )}
                                 </td>
                                 <td className="px-5 py-4 text-xs font-medium text-[#1B3B2B]/85">
                                   {res.pickupPoint}

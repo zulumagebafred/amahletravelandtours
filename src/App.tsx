@@ -1,4 +1,4 @@
-import {lazy, Suspense, useEffect, useMemo, useRef, useState} from 'react';
+import {lazy, Suspense, useMemo, useRef, useState} from 'react';
 import {
   AnimatePresence,
   motion,
@@ -101,7 +101,6 @@ export default function App() {
     toggleSpecialEvent,
     deleteTour,
     addReservation,
-    markReservationPaidByReference,
     verifyReservationPop,
     deleteReservation,
     resetDemoData,
@@ -114,53 +113,11 @@ export default function App() {
   const [modalInitialTab, setModalInitialTab] = useState<ModalInitialTab>('book');
   const [plannerDestination, setPlannerDestination] = useState<DestinationRegion | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [paymentBanner, setPaymentBanner] = useState<{
-    type: 'paid' | 'pending' | 'failed';
-    message: string;
-  } | null>(null);
 
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [adminViewOpen, setAdminViewOpen] = useState(false);
   const [tourModalLoaded, setTourModalLoaded] = useState(false);
   const [pinModalLoaded, setPinModalLoaded] = useState(false);
-
-  // Check if returning from hosted ePayNet Visa/Mastercard checkout (?epaynet_ref=...)
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const ref = params.get('epaynet_ref');
-    if (!ref) return;
-
-    params.delete('epaynet_ref');
-    const cleanSearch = params.toString();
-    const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
-    window.history.replaceState({}, '', cleanUrl);
-
-    fetch(`/api/payments/epaynet/status/${encodeURIComponent(ref)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!data) return;
-        if (data.status === 'paid') {
-          markReservationPaidByReference(ref);
-          setPaymentBanner({
-            type: 'paid',
-            message: `ePayNet payment confirmed (Ref ${ref}). Your seat reservation is secured!`,
-          });
-        } else if (data.status === 'failed' || data.status === 'expired') {
-          setPaymentBanner({
-            type: 'failed',
-            message: `ePayNet payment (${ref}) was not completed. You can retry or pay via MoMo Code 304824.`,
-          });
-        } else {
-          setPaymentBanner({
-            type: 'pending',
-            message: `ePayNet payment (${ref}) is still processing. Send your reference on WhatsApp if needed.`,
-          });
-        }
-      })
-      .catch(() => {
-        // Ignore network error on return check
-      });
-  }, [markReservationPaidByReference]);
 
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -269,34 +226,6 @@ export default function App() {
             transition={{duration: 0.3}}
             className="min-h-screen bg-[#F8F5F0] text-[#1B3B2B]"
           >
-            {/* Return Banner after hosted ePayNet Visa/Mastercard Checkout */}
-            <AnimatePresence>
-              {paymentBanner && (
-                <motion.div
-                  initial={{opacity: 0, y: -12}}
-                  animate={{opacity: 1, y: 0}}
-                  exit={{opacity: 0, y: -12}}
-                  className={`border-b px-4 py-2.5 text-center text-xs font-semibold sm:text-sm ${
-                    paymentBanner.type === 'paid'
-                      ? 'border-[#1B3B2B]/15 bg-[#1B3B2B] text-[#F8F5F0]'
-                      : 'border-[#C86D3B]/25 bg-[#C86D3B]/15 text-[#9A491E]'
-                  }`}
-                >
-                  <div className="mx-auto flex max-w-5xl items-center justify-center gap-3">
-                    <span>{paymentBanner.message}</span>
-                    <button
-                      type="button"
-                      onClick={() => setPaymentBanner(null)}
-                      aria-label="Dismiss payment notice"
-                      className="rounded p-1 hover:bg-black/10"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
             {/* Animated Top Special Event Announcement Banner */}
             {crossoverTour && (
               <motion.div
@@ -1393,7 +1322,6 @@ export default function App() {
                   initialTab={modalInitialTab}
                   onClose={() => setSelectedTour(null)}
                   onSaveReservation={addReservation}
-                  onMarkPaidByReference={markReservationPaidByReference}
                 />
               </Suspense>
             )}
